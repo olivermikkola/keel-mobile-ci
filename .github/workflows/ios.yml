@@ -80,6 +80,12 @@ jobs:
             !build/ios-device/Logs
           key: dd-device-intel-${{ hashFiles('ci_scripts/Package.resolved', 'project.yml') }}-${{ github.sha }}
           restore-keys: dd-device-intel-${{ hashFiles('ci_scripts/Package.resolved', 'project.yml') }}-
+      - name: Verify the Metal compiler
+        run: |
+          if ! xcrun --sdk iphoneos metal --version; then
+            xcodebuild -downloadComponent metalToolchain
+          fi
+          xcrun --sdk iphoneos metal --version
       - name: Compile the real iPhone target
         run: bash scripts/build-ios-device.sh
       - uses: actions/cache/save@v4
