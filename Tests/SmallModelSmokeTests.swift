@@ -44,6 +44,26 @@ final class SmallModelSmokeTests: XCTestCase {
     }
 
     @MainActor
+    func testStarterDraftWithAnExplicitToneCue() async throws {
+        let (model, path) = try fixture()
+        guard model.id == LocalModel.qwen3Starter.id else { throw XCTSkip("This probe uses the starter model") }
+        let chat = try makeChat()
+        XCTAssertTrue(chat.setChatMode(.chat))
+        XCTAssertTrue(chat.send("Write a quick text to a friend. Apologize for running 17 minutes late and thank them for waiting.",
+                                attachments: [], model: model, path: path))
+        try await finish(chat, model: model)
+        let reply = try XCTUnwrap(chat.messages.last)
+        XCTAssertEqual(reply.role, "assistant")
+        XCTAssertTrue(reply.note?.hasPrefix(model.name + " · ") == true)
+        XCTAssertEqual(probe?.grammarRequests, 1)
+        let text = reply.text.lowercased()
+        XCTAssertTrue(text.contains("late") || text.contains("behind"), reply.text)
+        XCTAssertTrue(text.contains("17 minutes") || text.contains("seventeen minutes"), reply.text)
+        XCTAssertTrue(text.contains("sorry") || text.contains("apolog"), reply.text)
+        XCTAssertTrue(text.contains("thank"), reply.text)
+    }
+
+    @MainActor
     func testRealModelUsesSQLAndReportsItsResult() async throws {
         let (model, path) = try fixture()
         guard model.id != LocalModel.qwen3Starter.id else { throw XCTSkip("The starter model check covers a short reply") }
