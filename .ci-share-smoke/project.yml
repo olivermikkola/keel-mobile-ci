@@ -1,0 +1,31 @@
+name: ShareSmoke
+options:
+  deploymentTarget:
+    iOS: '18.0'
+targets:
+  ShareSmoke:
+    type: application
+    platform: iOS
+    sources: [App]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.keel-ci.share-smoke
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+  ShareSmokeTests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Tests]
+    dependencies:
+      - target: ShareSmoke
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.keel-ci.share-smoke.tests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  ShareSmoke:
+    build:
+      targets:
+        ShareSmoke: all
+    test:
+      targets: [ShareSmokeTests]

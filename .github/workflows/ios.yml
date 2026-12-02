@@ -1,61 +1,47 @@
-name: Verify the iPad sidebar layout
+name: Native CSV share visual proof
 on:
   workflow_dispatch:
-    inputs:
-      build_run:
-        description: The workflow run that built the simulator app and tests
-        required: true
-        type: string
 permissions:
   contents: read
   actions: read
 jobs:
-  capture:
+  share-visual:
     runs-on: macos-26
-    timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        device: ['iPad Pro 13-inch (M5)']
+    timeout-minutes: 30
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
-      CAPTURE_DEVICE: ${{ matrix.device }}
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: ${{ inputs.build_run }}
+          run-id: 46881626279
           name: simulator-test-products
           path: download
-      - name: Capture the app and check layouts
+      - name: Run Files-equivalent native share sheet
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p products captures
+          mkdir -p products proof
           ditto -x -k download/test-products.zip products
-          device_id=$(xcrun simctl list devices available --json | python3 -c 'import json,os,sys; print(next(d["udid"] for entries in json.load(sys.stdin)["devices"].values() for d in entries if d["name"]==os.environ["CAPTURE_DEVICE"]))')
+          device_id=$(python3 scripts/ios-simulator.py --family iPhone)
           xcrun simctl boot "$device_id" || true
           xcrun simctl bootstatus "$device_id" -b
-          xcrun simctl status_bar "$device_id" override --time '9:41' --dataNetwork wifi --wifiMode active --wifiBars 3 --batteryState discharging --batteryLevel 100
-          app=$(find products -type d -name KeelMobile.app -print -quit)
-          xcrun simctl install "$device_id" "$app"
-          xcrun simctl ui "$device_id" appearance light
-          xcrun simctl launch "$device_id" com.olivermikkola.keelmobile
-          sleep 5
-          xcrun simctl io "$device_id" screenshot captures/01-welcome.png
-          xcrun simctl terminate "$device_id" com.olivermikkola.keelmobile
-          tests=(-only-testing:KeelMobileUITests/IPadLayoutUITests)
-          suite=$(find products -name '*.xctestrun' -print -quit)
-          xcodebuild test-without-building -xctestrun "$suite" -destination "platform=iOS Simulator,id=$device_id" -parallel-testing-enabled NO -resultBundlePath results.xcresult "${tests[@]}" | tee captures/test.log
-      - name: Export screenshots and summary
+          xcrun simctl install "$device_id" "$(find products -type d -name KeelMobile.app -print -quit)"
+          command -v xcodegen >/dev/null || brew install xcodegen
+          xcodegen generate --spec .ci-share-smoke/project.yml --project .ci-share-smoke
+          xcodebuild -project .ci-share-smoke/ShareSmoke.xcodeproj -scheme ShareSmoke \
+            -destination "platform=iOS Simulator,id=$device_id" -parallel-testing-enabled NO \
+            -resultBundlePath results.xcresult test | tee proof/share-test.log
+      - name: Export visual proof
         if: always()
         run: |
           if [[ -d results.xcresult ]]; then
-            xcrun xcresulttool export attachments --path results.xcresult --output-path captures/attachments
-            xcrun xcresulttool get test-results summary --path results.xcresult > captures/test-summary.json
+            xcrun xcresulttool export attachments --path results.xcresult --output-path proof/attachments
+            xcrun xcresulttool get test-results summary --path results.xcresult > proof/test-summary.json
           fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: capture-${{ matrix.device }}
-          path: captures/
+          name: native-csv-share
+          path: proof/
