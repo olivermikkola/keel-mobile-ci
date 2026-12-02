@@ -8,14 +8,13 @@ final class ShareSmokeTests: XCTestCase {
         keel.launch()
         app.launch()
         app.buttons["Share test CSV"].tap()
-        let keelActivity = app.buttons.matching(NSPredicate(format: "label ==[c] %@ OR identifier CONTAINS[c] %@", "Keel", "com.olivermikkola.keelmobile.share")).firstMatch
-        if !keelActivity.waitForExistence(timeout: 8) || !keelActivity.isHittable {
-            let more = app.buttons["More"].firstMatch
-            if more.exists && !more.isHittable { more.swipeLeft() }
-            XCTAssertTrue(more.waitForExistence(timeout: 10), app.debugDescription)
-            more.tap()
+        let keelActivity = app.cells.matching(
+            NSPredicate(format: "identifier == %@ AND label IN %@", "shareCell", ["Keel Mobile", "Keel"])
+        ).firstMatch
+        guard keelActivity.waitForExistence(timeout: 15) else {
+            XCTFail(app.debugDescription)
+            return
         }
-        XCTAssertTrue(keelActivity.waitForExistence(timeout: 10), app.debugDescription)
         keelActivity.tap()
         let action = app.buttons["shareNewChat"]
         XCTAssertTrue(action.waitForExistence(timeout: 15), app.debugDescription)
