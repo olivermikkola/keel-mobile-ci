@@ -1,6 +1,11 @@
-name: App Store screenshot capture
+name: Verify the iPad sidebar layout
 on:
   workflow_dispatch:
+    inputs:
+      build_run:
+        description: The workflow run that built the simulator app and tests
+        required: true
+        type: string
 permissions:
   contents: read
   actions: read
@@ -11,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        device: ['iPhone 17 Pro Max', 'iPad Pro 13-inch (M5)']
+        device: ['iPad Pro 13-inch (M5)']
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
       CAPTURE_DEVICE: ${{ matrix.device }}
@@ -19,7 +24,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 46786966239
+          run-id: ${{ inputs.build_run }}
           name: simulator-test-products
           path: download
       - name: Capture the app and check layouts
@@ -39,10 +44,7 @@ jobs:
           sleep 5
           xcrun simctl io "$device_id" screenshot captures/01-welcome.png
           xcrun simctl terminate "$device_id" com.olivermikkola.keelmobile
-          tests=(-only-testing:KeelMobileUITests/ChatAppearanceUITests/testLightConversation -only-testing:KeelMobileUITests/QuickArithmeticUITests)
-          if [[ "$CAPTURE_DEVICE" == iPad* ]]; then
-            tests+=(-only-testing:KeelMobileUITests/IPadLayoutUITests)
-          fi
+          tests=(-only-testing:KeelMobileUITests/IPadLayoutUITests)
           suite=$(find products -name '*.xctestrun' -print -quit)
           xcodebuild test-without-building -xctestrun "$suite" -destination "platform=iOS Simulator,id=$device_id" -parallel-testing-enabled NO -resultBundlePath results.xcresult "${tests[@]}" | tee captures/test.log
       - name: Export screenshots and summary
