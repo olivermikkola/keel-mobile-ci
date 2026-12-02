@@ -1,6 +1,11 @@
 name: Native CSV share visual proof
 on:
   workflow_dispatch:
+    inputs:
+      build_run:
+        description: Workflow run that built the candidate Keel simulator app
+        required: true
+        type: string
 permissions:
   contents: read
   actions: read
@@ -15,7 +20,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 46881626279
+          run-id: ${{ inputs.build_run }}
           name: simulator-test-products
           path: download
       - name: Run Files-equivalent native share sheet
@@ -30,16 +35,22 @@ jobs:
           xcrun simctl install "$device_id" "$(find products -type d -name KeelMobile.app -print -quit)"
           command -v xcodegen >/dev/null || brew install xcodegen
           xcodegen generate --spec .ci-share-smoke/project.yml --project .ci-share-smoke
-          xcodebuild -project .ci-share-smoke/ShareSmoke.xcodeproj -scheme ShareSmoke \
-            -destination "platform=iOS Simulator,id=$device_id" -parallel-testing-enabled NO \
-            -resultBundlePath results.xcresult test | tee proof/share-test.log
+          for appearance in light dark; do
+            xcrun simctl ui "$device_id" appearance "$appearance"
+            xcodebuild -project .ci-share-smoke/ShareSmoke.xcodeproj -scheme ShareSmoke \
+              -destination "platform=iOS Simulator,id=$device_id" -parallel-testing-enabled NO \
+              -derivedDataPath .ci-share-smoke/build \
+              -resultBundlePath "$appearance.xcresult" test | tee "proof/share-test-$appearance.log"
+          done
       - name: Export visual proof
         if: always()
         run: |
-          if [[ -d results.xcresult ]]; then
-            xcrun xcresulttool export attachments --path results.xcresult --output-path proof/attachments
-            xcrun xcresulttool get test-results summary --path results.xcresult > proof/test-summary.json
-          fi
+          for appearance in light dark; do
+            if [[ -d "$appearance.xcresult" ]]; then
+              xcrun xcresulttool export attachments --path "$appearance.xcresult" --output-path "proof/attachments-$appearance"
+              xcrun xcresulttool get test-results summary --path "$appearance.xcresult" > "proof/test-summary-$appearance.json"
+            fi
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:

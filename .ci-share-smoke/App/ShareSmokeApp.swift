@@ -13,7 +13,8 @@ private struct ShareHost: View {
 
     var body: some View {
         Button("Share test CSV") {
-            let url = FileManager.default.temporaryDirectory.appendingPathComponent("sales.csv")
+            let filename = ProcessInfo.processInfo.environment["SHARE_SMOKE_FILENAME"] ?? "sales.csv"
+            let url = FileManager.default.temporaryDirectory.appendingPathComponent(filename)
             do {
                 try Data("category,amount\nTravel,12\nFood,7\nTravel,5\nFood,8\n".utf8).write(to: url)
                 shareURL = url

@@ -5,7 +5,9 @@ final class ShareSmokeTests: XCTestCase {
     func testNativeShareExtensionSavesCSV() throws {
         let app = XCUIApplication()
         let keel = XCUIApplication(bundleIdentifier: "com.olivermikkola.keelmobile")
+        let filename = "sales-\(UUID().uuidString.prefix(8)).csv"
         keel.launch()
+        app.launchEnvironment["SHARE_SMOKE_FILENAME"] = filename
         app.launch()
         app.buttons["Share test CSV"].tap()
         let keelActivity = app.cells.matching(
@@ -18,7 +20,7 @@ final class ShareSmokeTests: XCTestCase {
         keelActivity.tap()
         let action = app.buttons["shareNewChat"]
         XCTAssertTrue(action.waitForExistence(timeout: 15), app.debugDescription)
-        XCTAssertTrue(app.staticTexts["sales.csv"].exists, app.debugDescription)
+        XCTAssertTrue(app.staticTexts[filename].exists, app.debugDescription)
         action.tap()
         XCTAssertTrue(app.staticTexts["Saved to Keel"].waitForExistence(timeout: 10), app.debugDescription)
         let screenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
@@ -27,7 +29,7 @@ final class ShareSmokeTests: XCTestCase {
         add(screenshot)
         app.buttons["Done"].firstMatch.tap()
         keel.activate()
-        let filename = keel.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "sales.csv")).firstMatch
+        let filename = keel.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", filename)).firstMatch
         XCTAssertTrue(filename.waitForExistence(timeout: 15), keel.debugDescription)
     }
 }
