@@ -29,7 +29,7 @@ final class ShareSmokeTests: XCTestCase {
         add(screenshot)
         app.buttons["Done"].firstMatch.tap()
         keel.activate()
-        let filename = keel.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", filename)).firstMatch
-        XCTAssertTrue(filename.waitForExistence(timeout: 15), keel.debugDescription)
+        let attachment = keel.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", filename)).firstMatch
+        XCTAssertTrue(attachment.waitForExistence(timeout: 15), keel.debugDescription)
     }
 }
