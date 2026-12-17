@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interactive pages</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:20px;font:16px -apple-system,system-ui,sans-serif;background:#faf9f4;color:#16372e}
+h1{font-size:30px;letter-spacing:-1px;margin:6px 0 10px}p{line-height:1.45;color:#49635b;margin:8px 0 18px}
+small{font-size:11px;letter-spacing:1.6px;font-weight:650;color:#137969}
+nav{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:18px}
+button{color:inherit;background:#e6eee8;border:0;border-radius:22px;font:600 14px system-ui;padding:12px 10px}
+button[aria-pressed=true],#reset{background:#146450;color:white}
+main{max-width:640px;margin:auto}
+section{padding:16px;border:1px solid #dce5dd;border-radius:22px;background:#fff}
+#stage{text-align:center}canvas{display:block;width:100%;height:auto}
+label{display:block;margin-top:12px}input{width:100%;accent-color:#146450;margin:12px 0}
+#prompt{margin-top:24px;padding:0 6px}#prompt p{font-size:17px}
+@media(prefers-color-scheme:dark){body{background:#101917;color:#f6faf8}p,small{color:#a7cec1}section{background:#182823;border-color:#26473d}button{background:#263e36}button[aria-pressed=true],#reset{background:#72d9bd;color:#10271f}}
+</style></head>
+<body><main>
+<small>OFFLINE EXAMPLES</small>
+<h1>Interactive pages</h1>
+<p>Try a page, then ask Keel to make your own in a Work chat.</p>
+<nav aria-label="Examples"></nav>
+<section><strong id="title"></strong><p id="hint"></p><div id="stage"></div><div id="controls"></div></section>
+<div id="prompt"><small>TRY ASKING</small><p id="ask"></p></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const stage=$('stage'), controls=$('controls');
+let cleanup=()=>{};
+function canvas(w=320,h=248){
+  const c=document.createElement('canvas'); c.width=w;c.height=h;stage.append(c);return c;
+}
+function slider(label,min,max,n,change){
+  const l=document.createElement('label'), span=document.createElement('span'), input=document.createElement('input');
+  input.type='range';input.min=min;input.max=max;input.value=n;
+  input.oninput=()=>{span.textContent=label+' · '+input.value;change(+input.value)};
+  l.append(span,input);controls.append(l);input.oninput();
+}
+function reset(action){
+  const b=document.createElement('button');b.id='reset';b.textContent='Reset';b.onclick=action;controls.append(b);
+}
+const examples=[
+['Chart','Savings forecast','Change the monthly deposit to see how savings grow.',
+'Make an interactive savings chart for a trip with a €2,000 target.',()=>{
+  const c=canvas();let chart;
+  slider('Monthly deposit (€)',25,500,150,n=>{
+    chart=Keel.chart(c,['Jan','Feb','Mar','Apr','May','Jun'],[1,2,3,4,5,6].map(i=>n*i));
+  });
+  return ()=>chart.destroy();
+}],
+['Math','Sine waves','Move the slider to change the frequency.',
+'Plot a sine wave and let me change its frequency and amplitude.',()=>{
+  const c=canvas();let chart;
+  slider('Frequency',1,8,2,n=>{chart=Keel.plot(c,x=>Math.sin(n*x),-Math.PI,Math.PI)});
+  return ()=>chart.destroy();
+}],
+['Diagram','From idea to release','Tap the button to include a review step.',
+'Draw a flowchart of my design process with a feedback loop.',()=>{
+  const b=document.createElement('button');controls.append(b);let review=false;
+  function show(){
+    Keel.diagram(stage,[['Idea','Prototype'],['Prototype','Test'],['Test',review?'Review':'Release'],...(review?[['Review','Release']]:[])]);
+    b.textContent=review?'Remove review':'Add review';
+  }
+  b.onclick=()=>{review=!review;show()};show();
+}],
+['Physics','Bouncing balls','Tap the scene to drop a ball. Watch it bounce and settle.',
+'Make an interactive physics simulation with adjustable gravity and bouncing balls.',()=>{
+  const c=canvas();let drop;
+  const simulation=Keel.physics(c,(world,M)=>{
+    const wall=(x,y,w,h)=>M.Bodies.rectangle(x,y,w,h,{isStatic:true,render:{fillStyle:'#9fcabb'}});
+    M.Composite.add(world,[wall(160,239,320,12),wall(-5,120,10,250),wall(325,120,10,250)]);
+    drop=x=>{if(world.bodies.length<60)M.Composite.add(world,M.Bodies.circle(x,20,13,{restitution:.86,render:{fillStyle:world.bodies.length%2?'#15816b':'#df794d'}}))};
+    [70,130,210].forEach(drop);
+  });
+  c.onclick=e=>drop(Math.min(306,Math.max(14,e.offsetX*320/c.clientWidth)));
+  reset(()=>openExample(3));return ()=>simulation.stop();
+}],
+['3D','Torus knot','Drag to rotate. Pinch to zoom.',
+'Make a rotating 3D model of a torus knot that I can explore by touch.',()=>{
+  const c=canvas();c.style.height='300px';c.style.width='100%';
+  const geometry=new THREE.TorusKnotGeometry(1,.32,160,20);
+  const material=new THREE.MeshStandardMaterial({color:0x28b094,roughness:.38});
+  const viewer=Keel.scene(c,new THREE.Mesh(geometry,material));
+  reset(()=>openExample(4));
+  return ()=>{viewer.dispose();geometry.dispose();material.dispose()};
+}]];
+const nav=document.querySelector('nav');
+function openExample(i){
+  cleanup();cleanup=()=>{};stage.replaceChildren();controls.replaceChildren();
+  [...nav.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+  const [,title,hint,prompt,draw]=examples[i];
+  $('title').textContent=title;$('hint').textContent=hint;$('ask').textContent=prompt;
+  try {cleanup=draw()||cleanup} catch(e){stage.textContent='This example could not start on this device.';console.error(e)}
+}
+examples.forEach(([label],i)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>openExample(i);nav.append(b)});
+openExample(0);
+</script></body></html>
