@@ -1,0 +1,12 @@
+{
+  "name": "keel-interactive",
+  "private": true,
+  "scripts": { "build": "node build.mjs", "test": "node test.mjs" },
+  "dependencies": {
+    "three": "0.180.0",
+    "chart.js": "4.5.1",
+    "@dagrejs/dagre": "1.1.5",
+    "matter-js": "0.20.0"
+  },
+  "devDependencies": { "esbuild": "0.27.0", "playwright-core": "1.61.1" }
+}
