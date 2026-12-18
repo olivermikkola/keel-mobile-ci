@@ -1,0 +1,65 @@
+import XCTest
+#if canImport(KeelHarness)
+@testable import KeelHarness
+#else
+@testable import KeelMobile
+#endif
+
+final class StepBudgetTests: XCTestCase {
+    func testSmallModelStepsAreCappedAndMayGrowToTheModeLimit() {
+        let budget = StepBudget(modeReplyTokens: 2_048, smallModel: true, thinking: false)
+        XCTAssertEqual(budget.replyLimit, 1_024)
+        XCTAssertEqual(budget.fullReplyLimit, 2_048)
+        XCTAssertEqual(budget.stepLimit, 1_024)
+    }
+
+    func testThinkingAddsItsBudgetToBothLimits() {
+        let budget = StepBudget(modeReplyTokens: 2_048, smallModel: true, thinking: true)
+        XCTAssertEqual(budget.replyLimit, 1_024 + AgentPrompt.thinkingBudgetTokens)
+        XCTAssertEqual(budget.fullReplyLimit, 2_048 + AgentPrompt.thinkingBudgetTokens)
+        XCTAssertEqual(budget.limitAfterThought(thoughtTokens: AgentPrompt.thinkingBudgetTokens), 1_024)
+    }
+
+    func testLargerModelsKeepTheModeLimit() {
+        let budget = StepBudget(modeReplyTokens: 2_048, smallModel: false, thinking: false)
+        XCTAssertEqual(budget.replyLimit, 2_048)
+        XCTAssertEqual(budget.fullReplyLimit, 2_048)
+    }
+
+    func testSmallModelSizeMatchesTheApp() {
+        XCTAssertTrue(StepBudget.isSmallModel(bytes: 1_100_000_000))   // LFM3 1.7B Q4_K_M
+        XCTAssertFalse(StepBudget.isSmallModel(bytes: 0))               // unknown size
+        XCTAssertFalse(StepBudget.isSmallModel(bytes: 1_800_000_000))
+    }
+
+    /// Oliver's 2026-12-17 22:14 recording: LFM3 cut in the middle of create_file.
+    func testACallCutAtTheCapIsFinishedOnceUpToTheFullLimit() {
+        var budget = StepBudget(modeReplyTokens: 2_048, smallModel: true, thinking: false)
+        let cut = "<tool_call>\n<function=create_file>\n<parameter=path>index.html</parameter>\n<parameter=content><html><body>"
+        XCTAssertTrue(budget.reachedLimit(1_024))
+        XCTAssertEqual(budget.extendForOpenCall(output: cut, tokenCount: 1_024), 1_024)
+        XCTAssertEqual(budget.stepLimit, 2_048)
+        XCTAssertFalse(budget.reachedLimit(1_500))
+        // Only once: at the full limit there is no more room.
+        XCTAssertNil(budget.extendForOpenCall(output: cut, tokenCount: 2_048))
+        XCTAssertTrue(budget.reachedLimit(2_048))
+    }
+
+    func testProseAtTheCapIsNotExtended() {
+        var budget = StepBudget(modeReplyTokens: 2_048, smallModel: true, thinking: false)
+        XCTAssertNil(budget.extendForOpenCall(output: "Here is a long answer that never ends", tokenCount: 1_024))
+        XCTAssertNil(budget.extendForOpenCall(output: "<tool_call><function=x>", tokenCount: 1_024, stoppedEarly: true))
+        XCTAssertNil(budget.extendForOpenCall(output: "<tool_call><function=x>", tokenCount: 900))
+        XCTAssertEqual(budget.stepLimit, 1_024)
+    }
+
+    /// Oliver's 2026-12-17 17:14 recording: LFM3 wrote all 14 calls inside <think>.
+    func testAStepThatThinksUntilTheCapIsRedoneWithoutThinking() {
+        let budget = StepBudget(modeReplyTokens: 2_048, smallModel: true, thinking: true)
+        let thought = "<think>\nCall1: {\"path\": \"/workspace/image1.png\"}"
+        XCTAssertTrue(budget.shouldRedoWithoutThinking(thinking: true, output: thought, tokenCount: budget.replyLimit))
+        XCTAssertFalse(budget.shouldRedoWithoutThinking(thinking: false, output: thought, tokenCount: budget.replyLimit))
+        XCTAssertFalse(budget.shouldRedoWithoutThinking(thinking: true, output: thought, tokenCount: 400))
+        XCTAssertFalse(budget.shouldRedoWithoutThinking(thinking: true, output: thought + "</think>\nOK", tokenCount: budget.replyLimit))
+    }
+}
