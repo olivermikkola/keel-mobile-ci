@@ -1,0 +1,15 @@
+[
+  {
+    "id": "field-14-images",
+    "mode": "work",
+    "image": true,
+    "prompt": "make all 14 of these prompts with your image tool, back to back\n\n1. a red fox sleeping in fresh snow at dawn\n2. a lighthouse on a cliff during a storm\n3. a bowl of ramen seen from above, steam rising\n4. a vintage bicycle leaning on a yellow wall\n5. a cat astronaut floating inside a space station\n6. a misty pine forest with a small wooden cabin\n7. a close-up of a dew drop on a green leaf\n8. a neon-lit street in the rain at night\n9. a hot air balloon over lavender fields\n10. an old library with tall shelves and a ladder\n11. a sailboat on a calm lake at sunset\n12. a cup of coffee next to an open notebook\n13. a mountain goat on a rocky ridge\n14. a paper lantern festival over a river",
+    "check": { "min_steps": 14, "files": [ { "suffix": ".png" } ] }
+  },
+  {
+    "id": "field-web-app",
+    "mode": "work",
+    "prompt": "Build me a one-page web app: a to-do list where I can add items, tick them off and delete them. Put everything in one index.html file with the CSS and JavaScript inside it.",
+    "check": { "files": [ { "path": "index.html", "contains": ["<script", "<style"] } ] }
+  }
+]
