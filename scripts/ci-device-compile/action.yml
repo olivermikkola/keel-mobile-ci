@@ -1,0 +1,83 @@
+name: Compile the iPhone app
+description: >-
+  The real iPhone target, unsigned. Needs a checkout, XcodeGen on PATH and
+  DEVELOPER_DIR. Used by its own CI job and, when that job has no Mac, by the Mac
+  that ran the unit tests (ci/mirror/ios.yml). Leaves the artifact passed-device.
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache@v4
+      with:
+        path: build/runtime/llama.xcframework
+        key: llama-device-${{ runner.os }}-${{ runner.arch }}-b12367-${{ hashFiles('scripts/prepare-llama.sh') }}
+    - name: Prepare pinned runtime
+      shell: bash
+      run: |
+        bash scripts/prepare-llama.sh
+        # project.yml lists build/fixtures for the test target; the device
+        # compile builds only the app, so an empty folder is enough.
+        mkdir -p build/fixtures
+    - name: Generate Xcode project
+      shell: bash
+      run: |
+        xcodegen generate --spec project.yml
+        mkdir -p KeelMobile.xcodeproj/project.xcworkspace/xcshareddata/swiftpm
+        cp ci_scripts/Package.resolved KeelMobile.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+    - id: pkg-pins
+      uses: actions/cache/restore@v4
+      with:
+        path: artifacts/packages-verified
+        key: packages-verified-${{ hashFiles('project.yml', 'ci_scripts/Package.resolved') }}
+        lookup-only: true
+    - name: Check the committed package pins
+      if: ${{ steps.pkg-pins.outputs.cache-hit != 'true' }}
+      shell: bash
+      run: bash scripts/resolve-packages.sh
+    - name: Upload resolved packages
+      if: ${{ always() && steps.pkg-pins.outputs.cache-hit != 'true' }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: package-resolved-${{ github.job }}-${{ github.run_attempt }}
+        path: artifacts/Package.resolved
+        if-no-files-found: warn
+    - name: Build with resolution off, from the committed file only (as Xcode Cloud does)
+      if: ${{ steps.pkg-pins.outputs.cache-hit != 'true' }}
+      shell: bash
+      run: |
+        rm -rf ~/Library/Developer/Xcode/DerivedData/KeelMobile-* ~/Library/Caches/org.swift.swiftpm
+        cp ci_scripts/Package.resolved KeelMobile.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+        xcodebuild -project KeelMobile.xcodeproj -scheme KeelMobile -disableAutomaticPackageResolution -onlyUsePackageVersionsFromResolvedFile -showBuildSettings > /dev/null
+        mkdir -p artifacts && echo "verified" > artifacts/packages-verified
+        echo "The committed Package.resolved is enough with resolution off."
+    - uses: actions/cache/save@v4
+      if: ${{ steps.pkg-pins.outputs.cache-hit != 'true' }}
+      with:
+        path: artifacts/packages-verified
+        key: packages-verified-${{ hashFiles('project.yml', 'ci_scripts/Package.resolved') }}
+    - id: dd-dev
+      uses: actions/cache/restore@v4
+      with:
+        path: |
+          build/ios-device
+          !build/ios-device/Index.noindex
+          !build/ios-device/Logs
+        key: dd-device-${{ hashFiles('ci_scripts/Package.resolved', 'project.yml') }}-${{ github.sha }}
+        restore-keys: dd-device-${{ hashFiles('ci_scripts/Package.resolved', 'project.yml') }}-
+    - name: Compile the real iPhone target
+      shell: bash
+      run: bash scripts/build-ios-device.sh
+    - uses: actions/cache/save@v4
+      if: ${{ steps.dd-dev.outputs.cache-hit != 'true' && (github.ref == 'refs/heads/main' || steps.dd-dev.outputs.cache-matched-key == '') }}
+      with:
+        path: |
+          build/ios-device
+          !build/ios-device/Index.noindex
+          !build/ios-device/Logs
+        key: dd-device-${{ hashFiles('ci_scripts/Package.resolved', 'project.yml') }}-${{ github.sha }}
+    - shell: bash
+      run: echo "$GITHUB_SHA" > "$RUNNER_TEMP/passed-device"
+    - uses: actions/upload-artifact@v4
+      with:
+        name: passed-device
+        path: ${{ runner.temp }}/passed-device
+        overwrite: true
