@@ -1,0 +1,10 @@
+/* Finnish for the widget and the Control Center controls. */
+"Ask Keel" = "Kysy Keeliltä";
+"Start a new chat. The model runs on this iPhone." = "Aloita uusi keskustelu. Malli toimii tässä iPhonessa.";
+"On this iPhone" = "Tässä iPhonessa";
+"New chat" = "Uusi keskustelu";
+"Opens Keel on an empty chat." = "Avaa Keelin tyhjään keskusteluun.";
+"Talk to Keel" = "Puhu Keelin kanssa";
+"Opens Keel ready for a spoken conversation." = "Avaa Keelin valmiina puhekeskusteluun.";
+"New Keel Chat" = "Uusi Keel-keskustelu";
+"Opens Keel ready for a spoken conversation. Keel listens and answers on your device." = "Avaa Keelin valmiina puhekeskusteluun. Keel kuuntelee ja vastaa laitteellasi.";

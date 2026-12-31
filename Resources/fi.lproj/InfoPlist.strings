@@ -1,0 +1,9 @@
+/* Finnish. Permission questions; the English ones are in project.yml. */
+"NSMicrophoneUsageDescription" = "Keel käyttää mikrofonia, kun sanelet tai puhut sen kanssa. Puhe tunnistetaan laitteellasi.";
+"NSCameraUsageDescription" = "Keel käyttää kameraa, kun otat kuvan, skannaat asiakirjan keskusteluun tai skannaat tietokoneesi parittavan QR-koodin.";
+"NSPhotoLibraryAddUsageDescription" = "Keel tallentaa videoita ja karusellikuvia Kuviin vain, kun napautat Tallenna.";
+"NSSpeechRecognitionUsageDescription" = "Keel muuttaa puheen viestin tekstiksi laitteellasi ilman verkkoyhteyttä.";
+"NSCalendarsFullAccessUsageDescription" = "Keel lukee tulevia tapahtumia ja lisää kalenteriin tapahtumat, jotka hyväksyt tällä laitteella.";
+"NSRemindersFullAccessUsageDescription" = "Keel lukee keskeneräisiä muistutuksia ja luo muistutukset, jotka hyväksyt tällä laitteella.";
+"NSContactsUsageDescription" = "Keel etsii yhteystiedoistasi puhelinnumeron tai sähköpostin, kun pyydät sitä keskustelussa, ja voi tunnistaa yhteystietojesi nimiä sanelussa. Se vain lukee niitä tällä laitteella.";
+"NSLocalNetworkUsageDescription" = "Keel yhdistää vain tietokoneeseen tai yhdyskäytävään, jonka paritat itse QR-koodilla tai osoitteella. Repot luetaan osoitteesta github.com.";
