@@ -1,0 +1,9 @@
+/* What a person says to Siri. Every phrase must keep ${applicationName}. */
+"Ask ${applicationName}" = "Kysy ${applicationName}";
+"Ask ${applicationName} a question" = "Kysy kysymys ${applicationName}";
+"Get an answer from ${applicationName}" = "Hae vastaus ${applicationName}";
+"Quick answer from ${applicationName}" = "Pikavastaus ${applicationName}";
+"New chat in ${applicationName}" = "Uusi keskustelu ${applicationName}";
+"Start a ${applicationName} chat" = "Aloita ${applicationName} keskustelu";
+"Talk to ${applicationName}" = "Puhu ${applicationName}";
+"Talk with ${applicationName}" = "Juttele ${applicationName}";

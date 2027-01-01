@@ -1,0 +1,9 @@
+/* Spanish. Permission questions; the English ones are in project.yml. */
+"NSMicrophoneUsageDescription" = "Keel usa el micrófono cuando dictas o hablas con él. La voz se reconoce en tu dispositivo.";
+"NSCameraUsageDescription" = "Keel usa la cámara cuando decides hacer una foto, escanear un documento para un chat o escanear el código QR que enlaza tu ordenador.";
+"NSPhotoLibraryAddUsageDescription" = "Keel guarda vídeos e imágenes de carruseles en Fotos solo cuando tocas Guardar.";
+"NSSpeechRecognitionUsageDescription" = "Keel convierte en texto lo que dictas y la voz de las grabaciones y los vídeos que adjuntas, en tu dispositivo y sin conexión.";
+"NSCalendarsFullAccessUsageDescription" = "Keel lee los próximos eventos y añade al calendario los que apruebas en este dispositivo.";
+"NSRemindersFullAccessUsageDescription" = "Keel lee los recordatorios pendientes y crea los que apruebas en este dispositivo.";
+"NSContactsUsageDescription" = "Keel busca un teléfono o un correo en tus Contactos cuando lo pides en un chat y puede esperar los nombres de tus contactos cuando dictas. Solo los lee, en este dispositivo.";
+"NSLocalNetworkUsageDescription" = "Keel se conecta solo a un ordenador o una pasarela que enlazas tú con un código QR o una dirección. Los repositorios se leen desde github.com.";
