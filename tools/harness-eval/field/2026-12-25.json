@@ -1,0 +1,19 @@
+[
+  {
+    "id": "field-northline",
+    "mode": "work",
+    "prompt": "Build a complete, working website for a fictional independent coffee roastery called \"Northline Roasters.\" Deliver everything as a single self-contained HTML file with inline CSS and JavaScript, and do not rely on external build tools or paid APIs.\n\nRequired sections and features:\n1. Header & navigation: Brand name, anchor links to sections, and a working mobile menu toggle on small screens.\n2. Hero section: Headline, short value proposition, primary call-to-action button, and clean visual styling (CSS art, SVG, or gradients—no broken image links).\n3. Interactive catalog: At least 6 coffee/gear items with name, roast/category, price, tasting note, category filter buttons, and a search field.\n4. Shopping cart: Add, remove and change quantities, with a running total and a checkout confirmation (no real backend).\n5. FAQ accordion: Expandable/collapsible questions with accessible keyboard/ARIA states.\n6. Footer: Hours, contact info, and a newsletter signup form with empty/invalid email handling and a confirmation state.\n\nQuality requirements:\n- Responsive layout that works cleanly on both mobile and desktop viewports without horizontal overflow.\n- Persist cart items in localStorage so reloads keep state, and handle empty/no-results states gracefully.\n- Keep code readable and well-structured. Briefly note any assumptions or limitations at the end.",
+    "check": {
+      "files": [
+        {
+          "suffix": ".html",
+          "contains": [
+            "<script",
+            "</html>",
+            "localStorage"
+          ]
+        }
+      ]
+    }
+  }
+]

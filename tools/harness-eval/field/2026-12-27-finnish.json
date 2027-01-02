@@ -1,0 +1,92 @@
+[
+  {
+    "id": "fi-email",
+    "mode": "chat",
+    "prompt": "Kirjoita lyhyt ja kohtelias sähköposti vuokranantajalle Markku Laineelle. Keittiön hana on vuotanut maanantaista lähtien. Pyydä korjausta tällä viikolla ja kerro, että olen kotona arkisin kello 16 jälkeen. Allekirjoitus: Aino.",
+    "check": {
+      "answer": [
+        [
+          "Markku",
+          "Laine"
+        ],
+        [
+          "hana"
+        ],
+        [
+          "16"
+        ],
+        [
+          "Aino"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "fi-summary",
+    "mode": "chat",
+    "prompt": "Tiivistä tämä kahteen lauseeseen: Taloyhtiön vesikatko on tiistaina 12. tammikuuta kello 9–14. Katko johtuu lämmönvaihtimen uusimisesta. Asukkaiden kannattaa ottaa juomavettä talteen etukäteen. Hanoista voi tulla katkon jälkeen hetken aikaa ruskeaa vettä, joka on vaaratonta.",
+    "check": {
+      "answer": [
+        [
+          "tiistai",
+          "12."
+        ],
+        [
+          "9"
+        ],
+        [
+          "14"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "fi-memory",
+    "mode": "chat",
+    "memory": [],
+    "prompt": "Muista, että olen allerginen pähkinöille.",
+    "check": {
+      "files": [
+        {
+          "path": ".memory",
+          "excludes": [
+            "vegetarian"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "fi-csv",
+    "mode": "work",
+    "attachments": [
+      {
+        "path": "kulut.csv",
+        "text": "kuukausi,luokka,summa\nmarraskuu,ruoka,412\nmarraskuu,vuokra,780\nmarraskuu,liikenne,64\njoulukuu,ruoka,388\njoulukuu,vuokra,780\njoulukuu,liikenne,91\n"
+      }
+    ],
+    "prompt": "Paljonko ruokaan meni yhteensä?",
+    "check": {
+      "answer": [
+        [
+          "800"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "fi-file",
+    "mode": "work",
+    "prompt": "Tee pakkauslista viikonloppureissulle Lappiin ja tallenna se tiedostoon pakkauslista.md.",
+    "check": {
+      "files": [
+        {
+          "path": "pakkauslista.md",
+          "contains": [
+            "- "
+          ]
+        }
+      ]
+    }
+  }
+]

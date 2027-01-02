@@ -1,0 +1,89 @@
+name: iOS
+run-name: "${{ inputs.requeue_run && format('Restart run {0} (no Mac was free)', inputs.requeue_run) || github.event.head_commit.message || 'iOS' }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      model_smoke:
+        description: Real model integration checks (large downloads)
+        type: choice
+        default: none
+        options: [none, all, 4B, lfm3, lfm3-vl, minicpm5, qwen3-06b, mlx, image, voice]
+      ui_tests:
+        description: UI tests (skip = light check; the full suite still runs on main)
+        type: choice
+        default: full
+        options: [full, skip]
+      requeue_run:
+        description: Used by the workflow itself (run to restart); leave empty
+        type: string
+        default: ""
+      requeue_end:
+        description: Used by the workflow itself; leave empty
+        type: string
+        default: ""
+      requeue_attempt:
+        description: Used by the workflow itself; leave empty
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+# A newer run on the same branch (and the same kind of run) cancels the older one.
+concurrency:
+  group: ios-${{ github.ref }}-${{ inputs.model_smoke || 'none' }}${{ inputs.requeue_run && format('-restart-{0}', inputs.requeue_run) || '' }}
+  cancel-in-progress: true
+
+jobs:
+  diag:
+    name: Scroll hang diagnosis
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pre-boot iOS Simulator in background
+        run: |
+          SIMULATOR_ID="$(python3 scripts/ios-simulator.py --family iPhone)"
+          xcrun simctl boot "$SIMULATOR_ID" >/dev/null 2>&1 || true
+      - name: Install XcodeGen
+        # Pinned release download (seconds). `brew install` first updates Homebrew,
+        # which took about 5 minutes per job. Same version brew was installing.
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.46.0/xcodegen.zip
+          echo "4d9e34b62172d645eed6457cac13fc222569974098ef4ee9c3368bedf0196806  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
+      - uses: actions/cache@v4
+        with:
+          path: build/runtime/build-apple/llama.xcframework
+          key: llama-simulator-${{ runner.os }}-${{ runner.arch }}-b12367-${{ hashFiles('scripts/prepare-llama-simulator.sh') }}
+      - name: Prepare the pinned simulator slice
+        run: bash scripts/prepare-llama-simulator.sh
+      - name: Prepare fixture model
+        run: bash scripts/prepare-test-model.sh
+      - name: Generate Xcode project
+        run: |
+          xcodegen generate --spec project.yml
+          mkdir -p KeelMobile.xcodeproj/project.xcworkspace/xcshareddata/swiftpm
+          cp ci_scripts/Package.resolved KeelMobile.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+      # Compiled packages (MLX's C++ and Metal) and the last build, so only what changed is rebuilt.
+      # Restore on every branch; save only on main so PR commits don't evict main's warm cache from the 10 GB pool.
+      - id: dd-sim
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            build/ios-simulator
+            !build/ios-simulator/Index.noindex
+            !build/ios-simulator/Logs
+          key: dd-simulator-${{ hashFiles('ci_scripts/Package.resolved', 'project.yml') }}-${{ github.sha }}
+          restore-keys: dd-simulator-${{ hashFiles('ci_scripts/Package.resolved', 'project.yml') }}-
+      - name: Scroll with each version
+        run: bash scripts/diag/run.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: diag
+          path: artifacts/diag

@@ -1,0 +1,9 @@
+/* French. Permission questions; the English ones are in project.yml. */
+"NSMicrophoneUsageDescription" = "Keel utilise le micro quand vous dictez ou lui parlez. La voix est reconnue sur votre appareil.";
+"NSCameraUsageDescription" = "Keel utilise l’appareil photo quand vous choisissez de prendre une photo, de scanner un document pour une discussion ou de scanner le code QR qui jumelle votre ordinateur.";
+"NSPhotoLibraryAddUsageDescription" = "Keel enregistre des vidéos et des images de carrousel dans Photos uniquement quand vous touchez Enregistrer.";
+"NSSpeechRecognitionUsageDescription" = "Keel transforme en texte votre dictée et les paroles des enregistrements et vidéos que vous joignez, sur votre appareil et hors ligne.";
+"NSCalendarsFullAccessUsageDescription" = "Keel lit les événements à venir et ajoute au calendrier ceux que vous approuvez sur cet appareil.";
+"NSRemindersFullAccessUsageDescription" = "Keel lit les rappels en cours et crée ceux que vous approuvez sur cet appareil.";
+"NSContactsUsageDescription" = "Keel cherche un numéro ou un e-mail dans vos contacts quand vous le demandez dans une discussion, et peut reconnaître les noms de vos contacts quand vous dictez. Il les lit seulement, sur cet appareil.";
+"NSLocalNetworkUsageDescription" = "Keel se connecte uniquement à un ordinateur ou une passerelle que vous jumelez vous-même avec un code QR ou une adresse. Les dépôts sont lus depuis github.com.";
