@@ -1,0 +1,9 @@
+/* What a person says to Siri. Every phrase must keep ${applicationName}. */
+"Ask ${applicationName}" = "Frag ${applicationName}";
+"Ask ${applicationName} a question" = "Stell ${applicationName} eine Frage";
+"Get an answer from ${applicationName}" = "Hol eine Antwort von ${applicationName}";
+"Quick answer from ${applicationName}" = "Schnelle Antwort von ${applicationName}";
+"New chat in ${applicationName}" = "Neuer Chat in ${applicationName}";
+"Start a ${applicationName} chat" = "Starte einen Chat in ${applicationName}";
+"Talk to ${applicationName}" = "Sprich mit ${applicationName}";
+"Talk with ${applicationName}" = "Unterhalte dich mit ${applicationName}";

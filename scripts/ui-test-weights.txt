@@ -1,0 +1,35 @@
+# Seconds each UI test class took on the CI mirror (median of the 30 December 2026
+# runs), used by scripts/ui-test-shard.sh to balance shards. A class not listed
+# counts as 60 s. Every UI job prints new numbers as the notice "UI test seconds".
+AppPresetUITests 172
+ChatAppearanceUITests 335
+ComputerDecisionsUITests 93
+CustomizeAndThinkingUITests 220
+DecideUITests 58
+FileEditUITests 178
+FileSearchUITests 16
+FirstQuestionUITests 26
+GitHubConnectionUITests 97
+HardwareRecommendationsUITests 58
+IPadLayoutUITests 1
+ImagesUITests 129
+ImportedModelUITests 160
+LiveVisualCardUITests 35
+MCPConnectorUITests 77
+MachineSessionsUITests 20
+ModelDownloadUITests 276
+NavigationUITests 192
+OfflineDictationUITests 32
+PairingUITests 40
+ProjectUITests 74
+QuickArithmeticUITests 27
+ReplySpeechUITests 15
+RepositoryUITests 63
+SavedTaskUITests 106
+ScheduleTaskUITests 26
+ShareToKeelUITests 74
+ShortVideoDraftUITests 29
+SmallModelUITests 51
+StudioUITests 58
+VideosScreenUITests 116
+WebSearchUITests 40

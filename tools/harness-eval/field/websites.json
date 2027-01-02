@@ -1,0 +1,88 @@
+[
+  {
+    "id": "site-bakery",
+    "app": "websites",
+    "prompt": "Make a website for my bakery, Birch Bakery in Turku. We sell rye bread for 5 € and cinnamon buns for 3 €. Open Monday to Friday 7 to 15.",
+    "check": {
+      "files": [
+        {
+          "suffix": ".html",
+          "contains": [
+            "keel-site-v1",
+            "Birch Bakery"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "site-photo",
+    "app": "websites",
+    "prompt": "I'm a wedding photographer called Aino Lehto. Build me a one-page site with my services, prices and how to contact me: aino@example.com",
+    "check": {
+      "files": [
+        {
+          "suffix": ".html",
+          "contains": [
+            "keel-site-v1",
+            "Aino"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "site-event",
+    "app": "websites",
+    "prompt": "Make a web page for our summer neighbourhood party on 14 August at Mill Park, with the programme and a few common questions.",
+    "check": {
+      "files": [
+        {
+          "suffix": ".html",
+          "contains": [
+            "keel-site-v1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "site-edit-price",
+    "app": "websites",
+    "prompt": "Change the price of the cinnamon buns to 4 € and make the look dark.",
+    "check": {
+      "files": [
+        {
+          "suffix": ".html",
+          "contains": [
+            "keel-site-v1",
+            "4 €",
+            "Rye bread"
+          ]
+        }
+      ]
+    },
+    "files": [
+      {
+        "path": "index.html",
+        "text": "<!doctype html>\n<html dir=\"auto\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<script type=\"application/json\" id=\"keel-site-v1\">{\"brand\":\"Birch Bakery\",\"contact\":\"Open Mon-Fri 7-15\",\"faq\":\"Do you deliver? | No, pickup only.\",\"hero\":\"Fresh rye every morning\",\"intro\":\"A small bakery in Turku.\",\"menu\":\"Rye bread | 5 €\\nCinnamon bun | 3 €\"}</script>\n<title>Birch Bakery</title><style>*{box-sizing:border-box}\nbody{--bg:#f6f7fa;--ink:#111923;--card:white;--radius:22px;--face:inherit;\nmargin:auto;max-width:1220px;padding:0 6%;font:17px/1.55 system-ui,sans-serif;\noverflow-wrap:anywhere;color:var(--ink);background:var(--bg)}\n.paper{--bg:#fbf5e8;--ink:#33231c;--card:#f3e8d4;--radius:3px;--face:Georgia,serif}\n.night{--bg:#101317;--ink:#f6f5eb;--card:#20252c;--radius:12px}\n.mint{--tone:#88ebc5}.clay{--tone:#ff986e}.gold{--tone:#ffda69}.blue{--tone:#9ecaff}\nheader,footer,nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 22px}\nheader,footer{padding:24px 0}strong{font-size:1.28rem;letter-spacing:-.04em}\na,summary{color:inherit;cursor:pointer;font-weight:600;padding:10px 0;text-underline-offset:5px}\nnav a{text-decoration:none;font-size:.95rem}a:hover{text-decoration:underline}\n.hero{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:6%;padding:6vw 0 8vw}\n.hero>*{min-width:0}\nh1,h2,h3,p,blockquote{margin:0}\nh1,h2,blockquote{font-family:var(--face);letter-spacing:-.05em;line-height:1.03;text-wrap:balance}\nh1{font-size:clamp(2.6rem,6.6vw,5.7rem)}h2,blockquote{font-size:clamp(2rem,4vw,3.2rem)}\n.paper h1,.paper h2{font-weight:400}.night h1{letter-spacing:-.065em}\np,blockquote{white-space:pre-line;max-width:58ch}\n.hero p,section>p{font-size:1.2rem}.hero p{margin-top:24px}\n.action{display:inline-flex;align-items:center;gap:16px;background:var(--tone);color:#14181e;\npadding:3px 22px;margin-top:28px;border-radius:32px;position:relative}\n.action a{text-decoration:none}.action a:after{content:\"\";position:absolute;inset:0}\n.art{aspect-ratio:1;border-radius:var(--radius);background:\nradial-gradient(circle at 75% 25%,var(--ink) 0 15%,transparent 15.3%),\nrepeating-radial-gradient(circle at bottom left,var(--tone) 0 7%,var(--ink) 7.2% 10%)}\n.paper .art{border-radius:50% 50% 4px 4px;background:\nradial-gradient(circle at 58% 36%,#fff5cd 0 16%,transparent 16.3%),\nradial-gradient(ellipse at 10% 110%,#24463c 0 40%,transparent 40.3%),\nradial-gradient(ellipse at 100% 100%,#657e62 0 42%,transparent 42.3%),var(--tone)}\n.night .art{background:repeating-radial-gradient(ellipse at 60% 48%,var(--bg) 0 4%,transparent 4.3% 6%),\nconic-gradient(var(--tone),var(--bg),var(--tone),var(--bg),var(--tone));border-radius:50%}\nsection,footer{border-top:1px solid currentColor}\nsection{padding:clamp(36px,6vw,80px) 0}h2{margin-bottom:28px}\n.items{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}\narticle,details{background:var(--card);border-radius:var(--radius);padding:24px}\nh3{margin-bottom:10px}.items>*{min-width:0}\n#menu .items,#schedule .items,#faq .items{grid-template-columns:100%}\n#menu article,#schedule article{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}\n#menu h3,#schedule h3{margin:0}details{padding:6px 20px}details p{padding:8px 0 16px}\n#pricing article{border-top:6px solid var(--tone)}\n#quote{padding:6%;background:var(--tone);color:#14181e}\n#quote h2{font:600 1rem system-ui;letter-spacing:0}\n@media(max-width:720px){.hero{grid-template-columns:100%;gap:32px;padding:36px 0}\n.art{aspect-ratio:1.75}.night .art{border-radius:var(--radius)}nav{justify-content:flex-start;gap:0 18px}}\n@media print{.art,nav,.action,footer{display:none}.hero{display:block}article{break-inside:avoid}}</style></head>\n<body class=\"studio mint\" id=\"top\">\n<header><strong>Birch Bakery</strong><nav><a href=\"#menu\">Menu</a><a href=\"#faq\">FAQ</a><a href=\"#contact\">Contact</a></nav></header>\n<main><div class=\"hero\"><div><h1>Fresh rye every morning</h1>\n<p>A small bakery in Turku.</p>\n<div class=\"action\"><a href=\"#contact\">Contact</a> ↘</div></div><div class=\"art\" aria-hidden=\"true\"></div></div>\n<section id=\"menu\"><h2>Menu</h2><div class=\"items\"><article><h3>Rye bread</h3><p>5 €</p></article><article><h3>Cinnamon bun</h3><p>3 €</p></article></div></section>\n<section id=\"faq\"><h2>FAQ</h2><div class=\"items\"><details><summary>Do you deliver?</summary><p>No, pickup only.</p></details></div></section>\n<section id=\"contact\"><h2>Contact</h2><p>Open Mon-Fri 7-15</p></section>\n</main>\n<footer><strong>Birch Bakery</strong><a href=\"#top\">Back to top ↑</a></footer>\n</body></html>\n<!-- keel-site 29ada57324b156e466b5a9749aa987fa21cf9eb2 -->\n"
+      }
+    ]
+  },
+  {
+    "id": "site-calculator",
+    "app": "websites",
+    "prompt": "Make a web page with a tip calculator: I type the bill and the tip percent and it shows the total.",
+    "check": {
+      "files": [
+        {
+          "suffix": ".html",
+          "contains": [
+            "<script",
+            "<input"
+          ]
+        }
+      ]
+    }
+  }
+]
